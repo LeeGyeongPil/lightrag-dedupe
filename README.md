@@ -18,8 +18,16 @@ Find the same entity written in different ways in a LightRAG knowledge graph (`O
 Requires Python 3.11+. [uv](https://docs.astral.sh/uv/) is the easiest way to run it (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
 
 ```bash
-uv tool install git+https://github.com/LeeGyeongPil/lightrag-dedupe
+uv tool install lightrag-dedupe
 ```
+
+To include LightRAG itself in the tool environment:
+
+```bash
+uv tool install "lightrag-dedupe[lightrag]"
+```
+
+To use the latest `main` instead of the PyPI release: `uv tool install git+https://github.com/LeeGyeongPil/lightrag-dedupe`.
 
 `scan`, `explain`, `restore` and `apply --server` use only the Python standard library. `apply --rag` and `demo` need LightRAG itself (`lightrag-hku`, version 1.5.x), which you already have if you run LightRAG from Python.
 
@@ -31,7 +39,7 @@ cd lightrag-dedupe
 uv sync
 ```
 
-On a minimal Linux image you need `git` and `curl` before the commands above.
+On a minimal Linux image you need `curl` for the uv installer, and `git` only for the `git+` install and the clone.
 
 ## Quick start (30 seconds, practice mock)
 
@@ -220,7 +228,7 @@ For a running LightRAG server use `--server http://localhost:9621` (calls `POST 
 Run the tool from the same Python environment as your LightRAG app, because your factory imports your own embedding and LLM packages (`openai`, `ollama`, ...). Install it into that environment instead of an isolated tool environment:
 
 ```bash
-uv pip install "lightrag-dedupe @ git+https://github.com/LeeGyeongPil/lightrag-dedupe"
+uv pip install lightrag-dedupe
 ```
 
 Then write a factory like your indexing script, and point `--rag` at it (`my_factory.py`):
@@ -306,7 +314,7 @@ Checked 2026-11-27; see each project for its current features.
 |---|---|---|
 | Exit code 3, "nothing was changed" | The graph changed after `scan`, so a source name is missing or different. | Run `scan` again and re-apply your edits. |
 | Exit code 4 while applying | LightRAG or the server refused a merge (for example a 409). | Fix the cause, run the same `apply` again; finished groups are skipped. |
-| `demo` or `apply --rag` asks for LightRAG | `lightrag-hku` is not installed in this environment. | Install the extra: `uv tool install "lightrag-dedupe[lightrag] @ git+https://github.com/LeeGyeongPil/lightrag-dedupe"`, or use `uv sync` in a clone. |
+| `demo` or `apply --rag` asks for LightRAG | `lightrag-hku` is not installed in this environment. | Install the extra: `uv pip install "lightrag-dedupe[lightrag]"` (or `uv tool install "lightrag-dedupe[lightrag]"`), or use `uv sync` in a clone. |
 | LightRAG refuses to open the folder | Your factory uses a different embedding model than the one that built the data. | Build LightRAG in the factory exactly like your indexing script. |
 | `apply --server` refuses `--yes` | No backup path given. | Add `--working-dir DIR`, or `--no-backup`. |
 | `plan.csv` is rejected as not UTF-8 (exit 2) | A spreadsheet saved it as CP949 or another encoding. | Save as "CSV UTF-8" and run again. |

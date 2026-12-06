@@ -18,8 +18,16 @@ LightRAG 지식 그래프에서 같은 개체가 다르게 적힌 노드(`OpenAI
 Python 3.11 이상이 필요합니다. [uv](https://docs.astral.sh/uv/) 로 실행하는 것이 가장 쉽습니다 (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
 
 ```bash
-uv tool install git+https://github.com/LeeGyeongPil/lightrag-dedupe
+uv tool install lightrag-dedupe
 ```
+
+LightRAG 본체까지 도구 환경에 포함하려면:
+
+```bash
+uv tool install "lightrag-dedupe[lightrag]"
+```
+
+PyPI 릴리스 대신 최신 `main` 을 쓰려면: `uv tool install git+https://github.com/LeeGyeongPil/lightrag-dedupe`.
 
 `scan`, `explain`, `restore`, `apply --server` 는 파이썬 표준 라이브러리만 씁니다. `apply --rag` 와 `demo` 는 LightRAG 본체(`lightrag-hku` 1.5.x)가 필요한데, 파이썬으로 LightRAG 를 돌리고 있다면 이미 있습니다.
 
@@ -31,7 +39,7 @@ cd lightrag-dedupe
 uv sync
 ```
 
-최소 리눅스 이미지에서는 위 명령 전에 `git` 과 `curl` 이 필요합니다.
+최소 리눅스 이미지에서는 uv 설치용 `curl` 이 필요하고, `git` 은 `git+` 설치와 clone 에만 필요합니다.
 
 ## 빠르게 시작하기 (30초, 연습용 목)
 
@@ -220,7 +228,7 @@ uv run lightrag-dedupe restore rag_storage.lightrag-dedupe-backups/20261127T0057
 팩토리가 내 임베딩·LLM 패키지(`openai`, `ollama` 등)를 import 하므로, LightRAG 앱과 같은 파이썬 환경에서 도구를 실행하세요. 격리된 tool 환경 대신 그 환경에 설치합니다:
 
 ```bash
-uv pip install "lightrag-dedupe @ git+https://github.com/LeeGyeongPil/lightrag-dedupe"
+uv pip install lightrag-dedupe
 ```
 
 그다음 인덱싱 스크립트와 같은 방식으로 팩토리를 쓰고 `--rag` 로 가리킵니다(`my_factory.py`):
@@ -306,7 +314,7 @@ flowchart LR
 |---|---|---|
 | 종료 코드 3, "아무것도 바꾸지 않음" | `scan` 뒤에 그래프가 바뀌어 소스 이름이 없거나 다름. | `scan` 을 다시 하고 고친 내용을 다시 반영한 뒤 apply. |
 | 적용 중 종료 코드 4 | LightRAG 나 서버가 병합을 거부함(예: 409). | 원인을 고치고 같은 `apply` 를 다시 실행. 끝난 묶음은 건너뜁니다. |
-| `demo`·`apply --rag` 가 LightRAG 를 요구함 | 이 환경에 `lightrag-hku` 가 없음. | extra 설치: `uv tool install "lightrag-dedupe[lightrag] @ git+https://github.com/LeeGyeongPil/lightrag-dedupe"`, 또는 clone 에서 `uv sync`. |
+| `demo`·`apply --rag` 가 LightRAG 를 요구함 | 이 환경에 `lightrag-hku` 가 없음. | extra 설치: `uv pip install "lightrag-dedupe[lightrag]"`(또는 `uv tool install "lightrag-dedupe[lightrag]"`), 또는 clone 에서 `uv sync`. |
 | LightRAG 가 폴더 열기를 거부함 | 팩토리의 임베딩 모델이 데이터를 만든 모델과 다름. | 팩토리에서 인덱싱 스크립트와 똑같이 LightRAG 를 만드세요. |
 | `apply --server` 가 `--yes` 를 거부함 | 백업 경로가 없음. | `--working-dir DIR` 또는 `--no-backup` 을 추가. |
 | `plan.csv` 가 UTF-8 이 아니라며 거부됨(종료 코드 2) | 스프레드시트가 CP949 등으로 저장함. | "CSV UTF-8" 로 저장하고 다시 실행. |
